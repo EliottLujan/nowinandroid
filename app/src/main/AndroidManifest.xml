@@ -20,6 +20,12 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!--
+    metrox-android declares minSdk 28 because its MetroAppComponentFactory is @RequiresApi(28).
+    Since we don't rely on MetroAppComponentFactory its safe to override the minSdk warning.
+    -->
+    <uses-sdk tools:overrideLibrary="dev.zacsweers.metrox.android" />
+
+    <!--
     Firebase automatically adds these AD_ID and ADSERVICES permissions, even though we don't use them.
     If you use these permissions you must declare how you're using them to Google Play, otherwise the
     app will be rejected when publishing it. To avoid this we remove the permissions entirely.

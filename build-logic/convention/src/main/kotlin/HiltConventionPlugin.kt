@@ -16,15 +16,26 @@
 
 import com.android.build.gradle.api.AndroidBasePlugin
 import com.google.samples.apps.nowinandroid.libs
+import dev.zacsweers.metro.gradle.MetroPluginExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply
+import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 
 class HiltConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             apply(plugin = "com.google.devtools.ksp")
+
+            // Metro runs alongside Hilt. Every module uses includeHilt() so upstream modules emit
+            // Metro contribution hints for their @InstallIn declarations; without it :app can only
+            // discover them through Hilt's aggregation metadata and resolves them via Dagger's
+            // generated factories, whose create parameters have lost their qualifiers.
+            apply(plugin = "dev.zacsweers.metro")
+            configure<MetroPluginExtension> {
+                interop { includeHilt() }
+            }
 
             dependencies {
                 "ksp"(libs.findLibrary("hilt.compiler").get())

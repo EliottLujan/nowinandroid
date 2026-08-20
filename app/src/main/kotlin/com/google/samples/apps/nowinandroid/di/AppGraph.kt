@@ -18,6 +18,9 @@ package com.google.samples.apps.nowinandroid.di
 
 import android.app.Application
 import android.content.Context
+import androidx.datastore.core.DataStore
+import com.google.samples.apps.nowinandroid.core.datastore.UserPreferences
+import com.google.samples.apps.nowinandroid.core.datastore.di.DataStoreModule
 import com.google.samples.apps.nowinandroid.sync.workers.HiltWorkerFactoryEntryPoint
 import com.google.samples.apps.nowinandroid.sync.workers.SyncWorker_HiltModule
 import dagger.hilt.android.flags.FragmentGetContextFix
@@ -54,6 +57,11 @@ import javax.inject.Singleton
         // resolves the factory at runtime via EntryPointAccessors against Hilt's own component.
         HiltWorkerFactoryEntryPoint::class,
         SyncWorker_HiltModule::class,
+        // Hilt owns the data layer. Metro's interop would otherwise re-derive these modules into a
+        // second set of singletons — the DataStore one then fails at runtime with "There are
+        // multiple DataStores active for the same file". What Metro needs is handed over as bound
+        // instances via HiltBridgeEntryPoint instead.
+        DataStoreModule::class,
     ],
 )
 @Singleton
@@ -68,6 +76,9 @@ interface AppGraph : MetroAppComponentProviders {
 
     @DependencyGraph.Factory
     fun interface Factory {
-        fun create(@Provides application: Application): AppGraph
+        fun create(
+            @Provides application: Application,
+            @Provides dataStore: DataStore<UserPreferences>,
+        ): AppGraph
     }
 }

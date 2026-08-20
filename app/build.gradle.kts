@@ -84,6 +84,11 @@ dependencies {
     implementation(projects.core.ui)
     implementation(projects.core.designsystem)
     implementation(projects.core.data)
+
+    // Any module declaring bindings that AppGraph must satisfy has to be visible to :app.
+    implementation(projects.core.domain)
+    implementation(projects.core.notifications)
+
     implementation(projects.core.model)
     implementation(projects.core.analytics)
     implementation(projects.sync.work)
@@ -107,6 +112,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.guava)
     implementation(libs.coil.kt)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.metro.metrox.android)
+    implementation(libs.metro.metrox.viewmodel.compose)
 
     ksp(libs.hilt.compiler)
 

@@ -18,6 +18,7 @@ plugins {
     alias(libs.plugins.nowinandroid.android.feature.impl)
     alias(libs.plugins.nowinandroid.android.library.compose)
     alias(libs.plugins.roborazzi)
+    alias(libs.plugins.metro)
 }
 
 android {
@@ -32,6 +33,8 @@ dependencies {
     implementation(projects.feature.foryou.api)
     implementation(projects.feature.topic.api)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.metro.metrox.viewmodel)
+    implementation(libs.metro.metrox.viewmodel.compose)
 
     testImplementation(libs.hilt.android.testing)
     testImplementation(libs.robolectric)

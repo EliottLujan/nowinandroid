@@ -16,7 +16,7 @@
 plugins {
     alias(libs.plugins.nowinandroid.android.library)
     alias(libs.plugins.nowinandroid.android.library.jacoco)
-    id("com.google.devtools.ksp")
+    alias(libs.plugins.nowinandroid.hilt) // id("dev.zacsweers.metro") would not work
 }
 
 android {
@@ -28,6 +28,7 @@ dependencies {
     api(projects.core.model)
 
     implementation(libs.javax.inject)
+    implementation(libs.hilt.core) // Required to access dagger.internal
 
     testImplementation(projects.core.testing)
 }

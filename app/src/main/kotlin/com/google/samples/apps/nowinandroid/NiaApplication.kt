@@ -22,16 +22,30 @@ import android.os.StrictMode
 import android.os.StrictMode.ThreadPolicy.Builder
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import com.google.samples.apps.nowinandroid.di.AppGraph
+import com.google.samples.apps.nowinandroid.di.HiltBridgeEntryPoint
 import com.google.samples.apps.nowinandroid.sync.initializers.Sync
 import com.google.samples.apps.nowinandroid.util.ProfileVerifierLogger
+import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.HiltAndroidApp
+import dev.zacsweers.metro.createGraphFactory
+import dev.zacsweers.metrox.android.MetroAppComponentProviders
+import dev.zacsweers.metrox.android.MetroApplication
 import javax.inject.Inject
 
 /**
  * [Application] class for NiA
  */
 @HiltAndroidApp
-class NiaApplication : Application(), ImageLoaderFactory {
+class NiaApplication : Application(), ImageLoaderFactory, MetroApplication {
+
+    internal val appGraph by lazy {
+        val bridge = EntryPointAccessors.fromApplication<HiltBridgeEntryPoint>(this)
+        createGraphFactory<AppGraph.Factory>().create(this, bridge.dataStore())
+    }
+
+    override val appComponentProviders: MetroAppComponentProviders get() = appGraph
+
     @Inject
     lateinit var imageLoader: dagger.Lazy<ImageLoader>
 

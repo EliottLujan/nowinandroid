@@ -17,14 +17,54 @@
 package com.google.samples.apps.nowinandroid.di
 
 import android.app.Application
+import android.content.Context
+import com.google.samples.apps.nowinandroid.sync.workers.HiltWorkerFactoryEntryPoint
+import com.google.samples.apps.nowinandroid.sync.workers.SyncWorker_HiltModule
+import dagger.hilt.android.flags.FragmentGetContextFix
+import dagger.hilt.android.flags.HiltWrapper_FragmentGetContextFix_FragmentGetContextFixModule
+import dagger.hilt.android.internal.managers.HiltWrapper_ActivityRetainedComponentManager_ActivityRetainedComponentBuilderEntryPoint
+import dagger.hilt.android.internal.managers.ServiceComponentManager
+import dagger.hilt.android.internal.modules.ApplicationContextModule
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metrox.android.MetroAppComponentProviders
 import javax.inject.Singleton
 
-@DependencyGraph
+@DependencyGraph(
+    scope = Singleton::class,
+    excludes = [
+        // Hilt's own source of Application/@ApplicationContext Context. AppGraph receives the
+        // Application through its factory and re-provides both below, so including this module
+        // would duplicate those bindings.
+        ApplicationContextModule::class,
+        // Plumbing for the `disableFragmentGetContextFix` compatibility flag, which only the
+        // FragmentComponent reads. Nothing here injects into a Fragment and Metro has no
+        // equivalent component to host it.
+        FragmentGetContextFix.FragmentGetContextFixEntryPoint::class,
+        HiltWrapper_FragmentGetContextFix_FragmentGetContextFixModule::class,
+        // Builder entry points for Hilt subcomponents. Activities and Services are still
+        // @AndroidEntryPoint, so their component managers must keep resolving against Hilt's own
+        // component hierarchy — Metro cannot stand in for it.
+        HiltWrapper_ActivityRetainedComponentManager_ActivityRetainedComponentBuilderEntryPoint::class,
+        ServiceComponentManager.ServiceComponentBuilderEntryPoint::class,
+        // WorkManager stays entirely on the Hilt side. hilt-work's WorkerFactoryModule is
+        // package-private so Metro cannot read its HiltWorkerFactory provider, and SyncWorker's
+        // @Assisted Context/WorkerParameters have no Metro binding. DelegatingWorker already
+        // resolves the factory at runtime via EntryPointAccessors against Hilt's own component.
+        HiltWorkerFactoryEntryPoint::class,
+        SyncWorker_HiltModule::class,
+    ],
+)
 @Singleton
 interface AppGraph : MetroAppComponentProviders {
+
+    @Provides
+    fun provideContext(application: Application): Context = application
+
+    @Provides
+    @ApplicationContext
+    fun provideApplicationContext(application: Application): Context = application
 
     @DependencyGraph.Factory
     fun interface Factory {
